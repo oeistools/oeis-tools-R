@@ -1,3 +1,9 @@
+# oeis.tools (development version)
+
+* The README shows four badges (CRAN, R-CMD-check, R version, licence).
+* The code keeps to 79 characters per line (`.lintr`), and every source
+  file starts with a copyright line. Nothing changes for users.
+
 # oeis.tools 0.3.1
 
 ## Breaking changes

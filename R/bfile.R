@@ -1,3 +1,4 @@
+# (c) oeis.tools 2026
 #' OEIS B-file Class
 #'
 #' @param oeis_id Character string (e.g., "A000045")
@@ -96,7 +97,8 @@ get_bfile_data.BFile <- function(bfile) {
 #'
 #' @param bfile A BFile object
 #'
-#' @return Integer vector of the first-column indices, or NULL when parsing failed
+#' @return Integer vector of the first-column indices, or NULL when parsing
+#' failed
 #'
 #' @examplesIf oeis_available()
 #' primes <- BFile("A000040")
@@ -128,8 +130,10 @@ get_bfile_indices.BFile <- function(bfile) {
 #' @return Character string: the path to the created b-file
 #'
 #' @examples
-#' path <- create_bfile("A000045", c(0, 1, 1, 2, 3, 5, 8), offset = 0,
-#'                      output_path = tempdir())
+#' path <- create_bfile("A000045", c(0, 1, 1, 2, 3, 5, 8),
+#'   offset = 0,
+#'   output_path = tempdir()
+#' )
 #' readLines(path)
 #' unlink(path)
 #'
@@ -213,7 +217,14 @@ plot_data.BFile <- function(bfile, n = NULL, plot_style = "line", p = NULL,
 
   plot_values <- if (is.null(n)) values else utils::head(values, as.integer(n))
   if (use_bfile_indices) {
-    x_values <- if (is.null(n)) indices else utils::head(indices, as.integer(n))
+    x_values <- if (is.null(n)) {
+      indices
+    } else {
+      utils::head(
+        indices,
+        as.integer(n)
+      )
+    }
   } else {
     x_values <- seq_along(plot_values) - 1L
   }
@@ -224,7 +235,9 @@ plot_data.BFile <- function(bfile, n = NULL, plot_style = "line", p = NULL,
   if (use_log_magnitude) {
     y_values <- vapply(seq_along(plot_values), function(i) {
       value <- plot_values[i]
-      if (value == 0) return(0)
+      if (value == 0) {
+        return(0)
+      }
       magnitude <- .safe_log10_abs(value)
       if (value < 0) -magnitude else magnitude
     }, numeric(1))
@@ -240,9 +253,15 @@ plot_data.BFile <- function(bfile, n = NULL, plot_style = "line", p = NULL,
 
   df <- data.frame(x = as.numeric(x_values), y = y_values)
   geom_layer <- if (style == "scatter") {
-    ggplot2::geom_point(data = df, mapping = ggplot2::aes(x = .data$x, y = .data$y), ...)
+    ggplot2::geom_point(data = df, mapping = ggplot2::aes(
+      x = .data$x,
+      y = .data$y
+    ), ...)
   } else {
-    ggplot2::geom_line(data = df, mapping = ggplot2::aes(x = .data$x, y = .data$y), ...)
+    ggplot2::geom_line(data = df, mapping = ggplot2::aes(
+      x = .data$x,
+      y = .data$y
+    ), ...)
   }
 
   base <- if (is.null(p)) ggplot2::ggplot() else p
@@ -250,10 +269,15 @@ plot_data.BFile <- function(bfile, n = NULL, plot_style = "line", p = NULL,
 
   existing_title <- if (is.null(p)) NULL else p$labels$title
   new_title <- paste0(bfile$oeis_id, title_suffix)
-  if (!is.null(existing_title) && nzchar(existing_title) &&
-        !grepl(bfile$oeis_id, existing_title, fixed = TRUE) &&
-        endsWith(existing_title, title_suffix)) {
-    title <- sub(title_suffix, paste0(" + ", bfile$oeis_id, title_suffix), existing_title, fixed = TRUE)
+  add_to_title <- !is.null(existing_title) && nzchar(existing_title) &&
+    !grepl(bfile$oeis_id, existing_title, fixed = TRUE) &&
+    endsWith(existing_title, title_suffix)
+  if (add_to_title) {
+    title <- sub(
+      title_suffix, paste0(" + ", bfile$oeis_id, title_suffix),
+      existing_title,
+      fixed = TRUE
+    )
   } else {
     title <- new_title
   }

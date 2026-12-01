@@ -1,3 +1,4 @@
+# (c) oeis.tools 2026
 test_that("check_id accepts valid OEIS ids", {
   expect_true(check_id("A000045"))
 })
@@ -24,10 +25,22 @@ test_that("oeis_bfile raises for an invalid id", {
 
 test_that("oeis_url builds supported formats", {
   expect_equal(oeis_url("A000001"), paste0(OEIS_URL, "/A000001"))
-  expect_equal(oeis_url("A000001", fmt = "json"), paste0(OEIS_URL, "/search?q=id:A000001&fmt=json"))
-  expect_equal(oeis_url("A000001", fmt = "text"), paste0(OEIS_URL, "/search?q=id:A000001&fmt=text"))
-  expect_equal(oeis_url("A000001", fmt = "bfile"), paste0(OEIS_URL, "/A000001/b000001.txt"))
-  expect_equal(oeis_url("A000001", fmt = "graph"), paste0(OEIS_URL, "/A000001/graph?png=1"))
+  expect_equal(oeis_url("A000001", fmt = "json"), paste0(
+    OEIS_URL,
+    "/search?q=id:A000001&fmt=json"
+  ))
+  expect_equal(oeis_url("A000001", fmt = "text"), paste0(
+    OEIS_URL,
+    "/search?q=id:A000001&fmt=text"
+  ))
+  expect_equal(oeis_url("A000001", fmt = "bfile"), paste0(
+    OEIS_URL,
+    "/A000001/b000001.txt"
+  ))
+  expect_equal(oeis_url("A000001", fmt = "graph"), paste0(
+    OEIS_URL,
+    "/A000001/graph?png=1"
+  ))
 })
 
 test_that("oeis_url normalizes format strings", {
@@ -38,7 +51,10 @@ test_that("oeis_url normalizes format strings", {
 })
 
 test_that("oeis_url falls back to the default url for an unknown format", {
-  expect_equal(oeis_url("A000001", fmt = "unknown"), paste0(OEIS_URL, "/A000001"))
+  expect_equal(oeis_url("A000001", fmt = "unknown"), paste0(
+    OEIS_URL,
+    "/A000001"
+  ))
 })
 
 test_that("oeis_keyword_description returns the expected description", {
@@ -48,8 +64,11 @@ test_that("oeis_keyword_description returns the expected description", {
   )
 })
 
-test_that("oeis_keyword_description normalizes case/whitespace and handles unknown tags", {
-  expect_equal(oeis_keyword_description("  EASY  "), "It is easy to produce terms of this sequence.")
+test_that("oeis_keyword_description normalizes input, unknown tags", {
+  expect_equal(
+    oeis_keyword_description("  EASY  "),
+    "It is easy to produce terms of this sequence."
+  )
   expect_null(oeis_keyword_description("not-a-tag"))
   expect_null(oeis_keyword_description(""))
 })
@@ -70,7 +89,7 @@ test_that(".safe_log10_abs matches ordinary log10 within double range", {
   expect_equal(.safe_log10_abs(gmp::as.bigz(-3)), log10(3), tolerance = 1e-6)
 })
 
-test_that(".safe_log10_abs approximates magnitude for values beyond double range", {
+test_that(".safe_log10_abs works beyond the double range", {
   huge <- gmp::as.bigz(paste0("1", strrep("0", 400)))
   expect_equal(.safe_log10_abs(huge), 400, tolerance = 1e-6)
 })
@@ -86,18 +105,30 @@ test_that("network failures raise an informative error naming the URL", {
   )
   expect_error(
     .oeis_get_text("https://oeis.org/A000045"),
-    "Could not retrieve https://oeis.org/A000045 from the OEIS.*Could not resolve host"
+    paste0(
+      "Could not retrieve https://oeis.org/A000045 from the OEIS",
+      ".*Could not resolve host"
+    )
   )
 })
 
 test_that("oeis_available is TRUE when the OEIS answers", {
   testthat::local_mocked_bindings(
-    .oeis_perform = function(url, timeout = 10) structure(list(), class = "httr2_response")
+    .oeis_perform = function(url, timeout = 10) {
+      structure(list(),
+        class = "httr2_response"
+      )
+    }
   )
   expect_true(oeis_available())
 })
 
 test_that("oeis_available is FALSE on network or HTTP errors", {
-  testthat::local_mocked_bindings(.oeis_perform = function(url, timeout = 10) stop("HTTP 403 Forbidden."))
+  testthat::local_mocked_bindings(.oeis_perform = function(
+    url,
+    timeout = 10
+  ) {
+    stop("HTTP 403 Forbidden.")
+  })
   expect_false(oeis_available())
 })

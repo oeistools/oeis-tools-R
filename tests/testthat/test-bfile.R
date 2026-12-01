@@ -1,3 +1,4 @@
+# (c) oeis.tools 2026
 test_that("BFile constructor rejects an invalid id", {
   expect_error(BFile("invalid"), "Invalid OEIS ID")
 })
@@ -39,8 +40,14 @@ test_that("BFile data is NULL for a malformed line", {
 })
 
 test_that("create_bfile requires an output_path", {
-  expect_error(create_bfile("A123456", c(10, 20)), "output_path must be supplied")
-  expect_error(create_bfile("A123456", c(10, 20), output_path = NULL), "output_path must be supplied")
+  expect_error(
+    create_bfile("A123456", c(10, 20)),
+    "output_path must be supplied"
+  )
+  expect_error(
+    create_bfile("A123456", c(10, 20), output_path = NULL),
+    "output_path must be supplied"
+  )
 })
 
 test_that("create_bfile writes into a directory when output_path is a dir", {
@@ -88,7 +95,7 @@ test_that("plot_data plots values with a line by default", {
   expect_equal(p$labels$y, "A000045(n)")
 })
 
-test_that("plot_data falls back to a plain index when indices are unavailable", {
+test_that("plot_data uses a plain index without indices", {
   fallback_bfile <- structure(
     list(oeis_id = "A000045", indices = NULL, data = gmp::as.bigz(c(2, 3, 5))),
     class = "BFile"
@@ -106,7 +113,10 @@ test_that("plot_data uses scatter geom when requested", {
   )
   bfile <- BFile("A000045")
 
-  p <- plot_data(bfile, show = FALSE, return_plot = TRUE, plot_style = "scatter")
+  p <- plot_data(bfile,
+    show = FALSE, return_plot = TRUE,
+    plot_style = "scatter"
+  )
 
   expect_s3_class(p$layers[[1]]$geom, "GeomPoint")
 })
@@ -117,7 +127,10 @@ test_that("plot_data treats 'joined' as an alias for 'line'", {
   )
   bfile <- BFile("A000045")
 
-  p <- plot_data(bfile, show = FALSE, return_plot = TRUE, plot_style = "joined")
+  p <- plot_data(bfile,
+    show = FALSE, return_plot = TRUE,
+    plot_style = "joined"
+  )
 
   expect_s3_class(p$layers[[1]]$geom, "GeomLine")
 })
@@ -140,9 +153,18 @@ test_that("plot_data validates n and plot_style", {
   )
   bfile <- BFile("A000045")
 
-  expect_error(plot_data(bfile, n = "2", show = FALSE), "n must be an integer or NULL")
-  expect_error(plot_data(bfile, n = -1, show = FALSE), "n must be non-negative")
-  expect_error(plot_data(bfile, plot_style = "invalid", show = FALSE), "plot_style must be one of")
+  expect_error(
+    plot_data(bfile, n = "2", show = FALSE),
+    "n must be an integer or NULL"
+  )
+  expect_error(
+    plot_data(bfile, n = -1, show = FALSE),
+    "n must be non-negative"
+  )
+  expect_error(
+    plot_data(bfile, plot_style = "invalid", show = FALSE),
+    "plot_style must be one of"
+  )
 })
 
 test_that("plot_data raises when no b-file data is available", {
@@ -151,13 +173,21 @@ test_that("plot_data raises when no b-file data is available", {
   )
 
   bfile <- suppressWarnings(BFile("A000045"))
-  expect_error(plot_data(bfile, show = FALSE), "No b-file data available to plot")
+  expect_error(
+    plot_data(bfile, show = FALSE),
+    "No b-file data available to plot"
+  )
 })
 
-test_that("plot_data falls back to signed log10 magnitude for values beyond double range", {
+test_that("plot_data uses signed log10 beyond the double range", {
   huge <- paste0("1", strrep("0", 400))
   testthat::local_mocked_bindings(
-    .oeis_get_text = function(url, timeout = 10) paste0("0 0\n1 2\n2 -3\n3 ", huge, "\n")
+    .oeis_get_text = function(url, timeout = 10) {
+      paste0(
+        "0 0\n1 2\n2 -3\n3 ",
+        huge, "\n"
+      )
+    }
   )
   bfile <- BFile("A000045")
 
@@ -183,7 +213,10 @@ test_that("plot_data combines titles when layering onto an existing plot", {
     .oeis_get_text = function(url, timeout = 10) "0 5\n1 8\n"
   )
   second <- BFile("A000032")
-  combined <- plot_data(second, show = FALSE, return_plot = TRUE, p = base_plot)
+  combined <- plot_data(second,
+    show = FALSE, return_plot = TRUE,
+    p = base_plot
+  )
 
   expect_equal(combined$labels$title, "A000045 + A000032 b-file data")
   expect_length(combined$layers, 2)

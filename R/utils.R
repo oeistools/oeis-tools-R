@@ -1,9 +1,13 @@
+# (c) oeis.tools 2026
 #' OEIS URL constant
 #' @rdname oeis_url
 #' @keywords internal
 OEIS_URL <- "https://oeis.org"
 
-.OEIS_USER_AGENT <- "oeis.tools R package (https://github.com/oeistools/oeis-tools-R)"
+.OEIS_USER_AGENT <- paste0(
+  "oeis.tools R package ",
+  "(https://github.com/oeistools/oeis-tools-R)"
+)
 
 # Perform a GET request; network/HTTP failures are re-raised with an
 # informative message naming the URL.
@@ -16,13 +20,15 @@ OEIS_URL <- "https://oeis.org"
   tryCatch(httr2::req_perform(request), error = function(e) {
     stop(
       "Could not retrieve ", url, " from the OEIS (",
-      conditionMessage(e), "). Check your internet connection or try again later.",
+      conditionMessage(e),
+      "). Check your internet connection or try again later.",
       call. = FALSE
     )
   })
 }
 
-# GET url as text; raises on HTTP/network failure, caller decides whether to catch it.
+# GET url as text; raises on HTTP/network failure, caller decides whether to
+# catch it.
 #' @noRd
 .oeis_get_text <- function(url, timeout = 10) {
   httr2::resp_body_string(.oeis_perform(url, timeout = timeout))
@@ -70,27 +76,33 @@ OEIS_URL <- "https://oeis.org"
 #'
 #' @export
 oeis_available <- function(timeout = 5) {
-  tryCatch({
-    .oeis_perform(oeis_url("A000045", fmt = "json"), timeout = timeout)
-    TRUE
-  }, error = function(e) FALSE)
+  tryCatch(
+    {
+      .oeis_perform(oeis_url("A000045", fmt = "json"), timeout = timeout)
+      TRUE
+    },
+    error = function(e) FALSE
+  )
 }
 
 #' Check if an OEIS ID is valid
 #'
-#' Validates that the OEIS ID follows the format: A followed by exactly 6 digits
+#' Validates that the OEIS ID follows the format: A followed by exactly 6
+#' digits
 #'
 #' @param oeis_id Character string to validate
 #'
 #' @return Logical TRUE if valid, FALSE otherwise
 #'
 #' @examples
-#' check_id("A000045")  # TRUE
-#' check_id("invalid")  # FALSE
+#' check_id("A000045") # TRUE
+#' check_id("invalid") # FALSE
 #'
 #' @export
 check_id <- function(oeis_id) {
-  if (!is.character(oeis_id)) return(FALSE)
+  if (!is.character(oeis_id)) {
+    return(FALSE)
+  }
   grepl("^A\\d{6}$", oeis_id)
 }
 
@@ -160,21 +172,33 @@ oeis_keyword_description <- function(keyword_tag) {
     cofr = "A continued fraction expansion of a number.",
     cons = "A decimal expansion of a number (occasionally another base).",
     core = "A fundamental sequence.",
-    dead = "An erroneous or duplicated sequence kept with pointers to correct versions.",
+    dead = paste0(
+      "An erroneous or duplicated sequence kept with ",
+      "pointers to correct versions."
+    ),
     dumb = "An unimportant sequence.",
     easy = "It is easy to produce terms of this sequence.",
     eigen = "An eigensequence: a fixed sequence under some transformation.",
     fini = "A confirmed finite sequence.",
     frac = "Numerators or denominators of a sequence of rational numbers.",
     full = "The full sequence is given (implies the sequence is finite).",
-    hard = "Next term is not known and may be hard to find; more terms are requested.",
+    hard = paste0(
+      "Next term is not known and may be hard to find; ",
+      "more terms are requested."
+    ),
     hear = "Graph audio is considered particularly interesting or beautiful.",
-    less = "Less interesting sequence and less likely to be the intended target.",
+    less = paste0(
+      "Less interesting sequence and less likely to be the ",
+      "intended target."
+    ),
     look = "Graph visual is considered particularly interesting or beautiful.",
     more = "More terms are needed; extension requested.",
     mult = "Multiplicative sequence: a(m*n)=a(m)*a(n) for gcd(m,n)=1.",
     nice = "An exceptionally nice sequence.",
-    nonn = "Displayed terms are nonnegative (later terms may still become negative).",
+    nonn = paste0(
+      "Displayed terms are nonnegative (later terms may ",
+      "still become negative)."
+    ),
     obsc = "Obscure sequence; better description needed.",
     sign = "Sequence contains negative numbers.",
     tabf = "Irregular array read row by row.",
@@ -182,17 +206,27 @@ oeis_keyword_description <- function(keyword_tag) {
     unkn = "Definition or context is not known.",
     walk = "Counts walks or self-avoiding paths.",
     word = "Depends on words in some language.",
-    allocated = "A-number allocated for a contributor; entry not ready to go live.",
+    allocated = paste0(
+      "A-number allocated for a contributor; entry not ",
+      "ready to go live."
+    ),
     changed = "Older entry modified within the last two weeks.",
     `new` = "New entry, added or modified within roughly the last two weeks.",
-    probation = "Included provisionally and may be deleted at editor discretion.",
+    probation = paste0(
+      "Included provisionally and may be deleted at editor ",
+      "discretion."
+    ),
     recycled = "A proposed entry was rejected and the A-number is reused.",
     uned = "Not edited; entry still needs editorial review."
   )
 
-  if (is.null(keyword_tag)) return(NULL)
+  if (is.null(keyword_tag)) {
+    return(NULL)
+  }
   tag <- tolower(trimws(as.character(keyword_tag)))
-  if (tag == "") return(NULL)
+  if (tag == "") {
+    return(NULL)
+  }
   keyword_map[[tag]]
 }
 
@@ -207,7 +241,9 @@ oeis_keyword_description <- function(keyword_tag) {
 #'
 #' @export
 extract_oeis_ids <- function(text) {
-  if (is.null(text) || length(text) == 0) return(character(0))
+  if (is.null(text) || length(text) == 0) {
+    return(character(0))
+  }
   matches <- regmatches(text, gregexpr("A\\d{6}", text))
   unique(unlist(matches))
 }

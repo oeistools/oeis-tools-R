@@ -1,3 +1,4 @@
+# (c) oeis.tools 2026
 `%||%` <- function(x, y) if (is.null(x)) y else x
 
 .MONTH_ABBR <- c(
@@ -25,7 +26,10 @@ Sequence <- function(oeis_id) {
 
   url <- oeis_url(oeis_id, fmt = "json")
   text <- .oeis_get_text(url)
-  json_data <- jsonlite::fromJSON(text, simplifyDataFrame = FALSE, simplifyVector = TRUE)
+  json_data <- jsonlite::fromJSON(text,
+    simplifyDataFrame = FALSE,
+    simplifyVector = TRUE
+  )
   if (length(json_data) == 0) {
     stop("No OEIS entry found for ", oeis_id, call. = FALSE)
   }
@@ -53,7 +57,14 @@ Sequence <- function(oeis_id) {
   seq$revision <- seq_data$revision %||% ""
 
   id_field <- seq_data$id %||% ""
-  id_parts <- if (nzchar(id_field)) strsplit(id_field, "\\s+")[[1]] else character(0)
+  id_parts <- if (nzchar(id_field)) {
+    strsplit(
+      id_field,
+      "\\s+"
+    )[[1]]
+  } else {
+    character(0)
+  }
   seq$m_id <- if (length(id_parts) >= 1) id_parts[1] else NULL
   seq$n_id <- if (length(id_parts) >= 2) id_parts[2] else NULL
 
@@ -184,12 +195,18 @@ get_graph_png.Sequence <- function(seq, timeout = 10, use_cache = TRUE) {
 #' img <- get_graph_image(fib)
 #'
 #' @export
-get_graph_image <- function(seq, width = NULL, height = NULL, timeout = 10, use_cache = TRUE) {
+get_graph_image <- function(
+  seq, width = NULL, height = NULL, timeout = 10,
+  use_cache = TRUE
+) {
   UseMethod("get_graph_image")
 }
 
 #' @export
-get_graph_image.Sequence <- function(seq, width = NULL, height = NULL, timeout = 10, use_cache = TRUE) {
+get_graph_image.Sequence <- function(
+  seq, width = NULL, height = NULL,
+  timeout = 10, use_cache = TRUE
+) {
   png_bytes <- get_graph_png(seq, timeout = timeout, use_cache = use_cache)
 
   in_jupyter <- isTRUE(getOption("jupyter.in_kernel"))
@@ -269,8 +286,21 @@ get_bibtex.Sequence <- function(seq) {
 
   created <- seq$created
   year <- if (!is.null(created)) format(created, "%Y", tz = "UTC") else ""
-  date_str <- if (!is.null(created)) format(created, "%Y-%m-%d", tz = "UTC") else ""
-  title <- if (nzchar(seq$name %||% "")) paste0(seq$id, ": ", seq$name) else seq$id
+  date_str <- if (!is.null(created)) {
+    format(created, "%Y-%m-%d",
+      tz = "UTC"
+    )
+  } else {
+    ""
+  }
+  title <- if (nzchar(seq$name %||% "")) {
+    paste0(
+      seq$id, ": ",
+      seq$name
+    )
+  } else {
+    seq$id
+  }
 
   fields <- list(
     author = paste0("{", authors, "}"),
@@ -282,7 +312,8 @@ get_bibtex.Sequence <- function(seq) {
   if (!is.null(created)) {
     month_index <- as.integer(format(created, "%m", tz = "UTC"))
     fields$month <- .MONTH_ABBR[month_index]
-    fields$day <- sprintf("{%02d}", as.integer(format(created, "%d", tz = "UTC")))
+    day <- as.integer(format(created, "%d", tz = "UTC"))
+    fields$day <- sprintf("{%02d}", day)
   }
 
   fields$date <- paste0("{", date_str, "}")
@@ -290,7 +321,10 @@ get_bibtex.Sequence <- function(seq) {
 
   width <- max(nchar(names(fields)))
   body <- paste(
-    sprintf("  %s = %s", formatC(names(fields), width = -width), unlist(fields)),
+    sprintf(
+      "  %s = %s", formatC(names(fields), width = -width),
+      unlist(fields)
+    ),
     collapse = ",\n"
   )
 
@@ -320,7 +354,9 @@ plot.Sequence <- function(x, ...) {
   target <- if (!is.null(bfile_values) && length(bfile_values) > 0) {
     bfile
   } else if (!is.null(x$data) && length(x$data) > 0) {
-    structure(list(oeis_id = x$id, indices = NULL, data = x$data), class = "BFile")
+    structure(list(oeis_id = x$id, indices = NULL, data = x$data),
+      class = "BFile"
+    )
   } else {
     stop("No data available to plot")
   }
@@ -329,9 +365,15 @@ plot.Sequence <- function(x, ...) {
 }
 
 .split_field_tokens <- function(raw) {
-  if (is.null(raw)) return(NULL)
-  if (length(raw) > 1) return(as.character(raw))
-  if (is.character(raw) && length(raw) == 1) return(strsplit(raw, ",")[[1]])
+  if (is.null(raw)) {
+    return(NULL)
+  }
+  if (length(raw) > 1) {
+    return(as.character(raw))
+  }
+  if (is.character(raw) && length(raw) == 1) {
+    return(strsplit(raw, ",")[[1]])
+  }
   NULL
 }
 
@@ -340,13 +382,19 @@ plot.Sequence <- function(x, ...) {
 }
 
 .parse_data_values <- function(data_raw) {
-  if (is.null(data_raw)) return(gmp::as.bigz(integer(0)))
-  if (gmp::is.bigz(data_raw)) return(data_raw)
+  if (is.null(data_raw)) {
+    return(gmp::as.bigz(integer(0)))
+  }
+  if (gmp::is.bigz(data_raw)) {
+    return(data_raw)
+  }
 
   if (is.list(data_raw) || (is.atomic(data_raw) && length(data_raw) > 1)) {
     tokens <- vapply(seq_along(data_raw), function(i) {
       value <- data_raw[[i]]
-      if (is.null(value) || length(value) == 0) return(NA_character_)
+      if (is.null(value) || length(value) == 0) {
+        return(NA_character_)
+      }
       as.character(value)[1]
     }, character(1))
   } else if (is.character(data_raw) && length(data_raw) == 1) {
@@ -362,13 +410,17 @@ plot.Sequence <- function(x, ...) {
     if (!is.na(parsed)) valid <- c(valid, token)
   }
 
-  if (length(valid) == 0) return(gmp::as.bigz(integer(0)))
+  if (length(valid) == 0) {
+    return(gmp::as.bigz(integer(0)))
+  }
   gmp::as.bigz(valid)
 }
 
 .parse_keywords <- function(keyword_raw) {
   tokens <- .split_field_tokens(keyword_raw)
-  if (is.null(tokens)) return(character(0))
+  if (is.null(tokens)) {
+    return(character(0))
+  }
 
   keywords <- character(0)
   for (token in tokens) {
@@ -380,7 +432,9 @@ plot.Sequence <- function(x, ...) {
 
 .parse_offset <- function(offset_raw) {
   tokens <- .split_field_tokens(offset_raw)
-  if (is.null(tokens)) return(integer(0))
+  if (is.null(tokens)) {
+    return(integer(0))
+  }
 
   offsets <- integer(0)
   for (token in tokens) {
@@ -393,7 +447,9 @@ plot.Sequence <- function(x, ...) {
 }
 
 .is_date_token <- function(value) {
-  if (grepl("^\\d{4}$", value)) return(TRUE)
+  if (grepl("^\\d{4}$", value)) {
+    return(TRUE)
+  }
 
   patterns <- c(
     "^[A-Za-z]{3,9}\\.? \\d{1,2},? \\d{4}$",
@@ -405,7 +461,9 @@ plot.Sequence <- function(x, ...) {
 
 .parse_authors <- function(author_raw) {
   tokens <- .split_field_tokens(author_raw)
-  if (is.null(tokens)) return(character(0))
+  if (is.null(tokens)) {
+    return(character(0))
+  }
 
   authors <- character(0)
   for (chunk in tokens) {
@@ -417,10 +475,14 @@ plot.Sequence <- function(x, ...) {
 }
 
 .format_links <- function(links) {
-  if (is.null(links) || length(links) == 0) return("")
+  if (is.null(links) || length(links) == 0) {
+    return("")
+  }
 
   formatted <- vapply(links, function(link) {
-    m <- regmatches(link, regexec('<a href="([^"]*)">(.*?)</a>', link, perl = TRUE))[[1]]
+    m <- regmatches(link, regexec('<a href="([^"]*)">(.*?)</a>', link,
+      perl = TRUE
+    ))[[1]]
     if (length(m) == 3) {
       url <- m[2]
       text <- m[3]
@@ -435,14 +497,18 @@ plot.Sequence <- function(x, ...) {
 }
 
 .parse_oeis_datetime <- function(x) {
-  if (is.null(x) || !nzchar(x)) return(NULL)
+  if (is.null(x) || !nzchar(x)) {
+    return(NULL)
+  }
 
   normalized <- sub("([+-][0-9]{2}):([0-9]{2})$", "\\1\\2", x)
   normalized <- sub("Z$", "+0000", normalized)
 
   for (fmt in c("%Y-%m-%dT%H:%M:%S%z", "%Y-%m-%d %H:%M:%S")) {
     parsed <- as.POSIXct(normalized, format = fmt, tz = "UTC")
-    if (!is.na(parsed)) return(parsed)
+    if (!is.na(parsed)) {
+      return(parsed)
+    }
   }
   NULL
 }

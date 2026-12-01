@@ -1,3 +1,4 @@
+# (c) oeis.tools 2026
 .fake_get_text_for <- function(json_text, bfile_text = "") {
   function(url, timeout = 10) {
     if (grepl("fmt=json", url, fixed = TRUE)) json_text else bfile_text
@@ -52,8 +53,14 @@ test_that("Sequence parses JSON fields, dates, links, and embeds a b-file", {
   expect_equal(seq$offset, c(0L, 2L))
   expect_equal(seq$time, as.POSIXct("2024-01-02 03:04:05", tz = "UTC"))
   expect_equal(seq$created, as.POSIXct("2000-01-01 00:00:00", tz = "UTC"))
-  expect_match(seq$link, "[Main entry](https://oeis.org/A000045)", fixed = TRUE)
-  expect_match(seq$link, "[External ref](https://example.com/ref)", fixed = TRUE)
+  expect_match(
+    seq$link, "[Main entry](https://oeis.org/A000045)",
+    fixed = TRUE
+  )
+  expect_match(
+    seq$link, "[External ref](https://example.com/ref)",
+    fixed = TRUE
+  )
   expect_match(seq$link, "[wiki](https://oeis.org/wiki)", fixed = TRUE)
   expect_s3_class(seq$bfile, "BFile")
   expect_equal(seq$bfile$oeis_id, "A000045")
@@ -72,7 +79,10 @@ test_that("Sequence propagates HTTP errors from the JSON endpoint", {
 })
 
 test_that("Sequence author parsing drops trailing year tokens", {
-  payload <- .build_seq_json(list(id = "M0001 N0001", author = "_N. J. A. Sloane_, 1964"))
+  payload <- .build_seq_json(list(
+    id = "M0001 N0001",
+    author = "_N. J. A. Sloane_, 1964"
+  ))
   testthat::local_mocked_bindings(.oeis_get_text = .fake_get_text_for(payload))
 
   seq <- Sequence("A000001")
@@ -80,7 +90,10 @@ test_that("Sequence author parsing drops trailing year tokens", {
 })
 
 test_that("Sequence author parsing drops trailing full-date tokens", {
-  payload <- .build_seq_json(list(id = "M0001 N0001", author = "_Pierre CAMI_, Apr 28 2012"))
+  payload <- .build_seq_json(list(
+    id = "M0001 N0001",
+    author = "_Pierre CAMI_, Apr 28 2012"
+  ))
   testthat::local_mocked_bindings(.oeis_get_text = .fake_get_text_for(payload))
 
   seq <- Sequence("A000001")
@@ -96,7 +109,10 @@ test_that("Sequence offset parsing ignores invalid tokens", {
 })
 
 test_that("Sequence keyword parsing splits and drops empty tokens", {
-  payload <- .build_seq_json(list(id = "M0001 N0001", keyword = "nonn, easy, ,look"))
+  payload <- .build_seq_json(list(
+    id = "M0001 N0001",
+    keyword = "nonn, easy, ,look"
+  ))
   testthat::local_mocked_bindings(.oeis_get_text = .fake_get_text_for(payload))
 
   seq <- Sequence("A000001")
@@ -106,7 +122,9 @@ test_that("Sequence keyword parsing splits and drops empty tokens", {
 test_that("get_bfile_info reports stats when b-file data is available", {
   payload <- .build_seq_json(list(id = "M0001 N0001"))
   testthat::local_mocked_bindings(
-    .oeis_get_text = .fake_get_text_for(payload, bfile_text = "0 0\n1 1\n2 1\n3 2\n4 3\n")
+    .oeis_get_text = .fake_get_text_for(payload,
+      bfile_text = "0 0\n1 1\n2 1\n3 2\n4 3\n"
+    )
   )
 
   seq <- Sequence("A000001")
@@ -122,7 +140,9 @@ test_that("get_bfile_info reports stats when b-file data is available", {
 
 test_that("get_bfile_info reports unavailable when b-file data is missing", {
   payload <- .build_seq_json(list(id = "M0001 N0001"))
-  testthat::local_mocked_bindings(.oeis_get_text = .fake_get_text_for(payload, bfile_text = ""))
+  testthat::local_mocked_bindings(.oeis_get_text = .fake_get_text_for(payload,
+    bfile_text = ""
+  ))
 
   seq <- Sequence("A000001")
   info <- get_bfile_info(seq)
@@ -177,7 +197,10 @@ test_that("get_keyword_description resolves through the instance method", {
     get_keyword_description(seq, "nonn"),
     "Displayed terms are nonnegative (later terms may still become negative)."
   )
-  expect_equal(get_keyword_description(seq, "  EASY "), "It is easy to produce terms of this sequence.")
+  expect_equal(
+    get_keyword_description(seq, "  EASY "),
+    "It is easy to produce terms of this sequence."
+  )
   expect_null(get_keyword_description(seq, "missing"))
 })
 
@@ -223,7 +246,12 @@ test_that("get_graph_image returns PNG bytes outside Jupyter", {
   testthat::local_mocked_bindings(.oeis_get_text = .fake_get_text_for(payload))
   seq <- Sequence("A000001")
   png_bytes <- as.raw(c(0x89, 0x50, 0x4e, 0x47))
-  testthat::local_mocked_bindings(.oeis_get_raw = function(url, timeout = 10) png_bytes)
+  testthat::local_mocked_bindings(.oeis_get_raw = function(
+    url,
+    timeout = 10
+  ) {
+    png_bytes
+  })
   withr::local_options(jupyter.in_kernel = NULL)
 
   expect_equal(get_graph_image(seq), png_bytes)
@@ -235,12 +263,18 @@ test_that("get_graph_image displays via IRdisplay inside Jupyter", {
   testthat::local_mocked_bindings(.oeis_get_text = .fake_get_text_for(payload))
   seq <- Sequence("A000001")
   png_bytes <- as.raw(c(0x89, 0x50, 0x4e, 0x47))
-  testthat::local_mocked_bindings(.oeis_get_raw = function(url, timeout = 10) png_bytes)
+  testthat::local_mocked_bindings(.oeis_get_raw = function(
+    url,
+    timeout = 10
+  ) {
+    png_bytes
+  })
   withr::local_options(jupyter.in_kernel = TRUE)
 
   shown <- NULL
   testthat::local_mocked_bindings(
-    display_png = function(data = NULL, file = NULL, width = NULL, height = NULL) {
+    display_png = function(data = NULL, file = NULL, width = NULL,
+                           height = NULL) {
       shown <<- list(data = data, width = width)
     },
     .package = "IRdisplay"
@@ -255,7 +289,7 @@ test_that("Sequence errors clearly when the OEIS has no entry", {
   expect_error(Sequence("A999999"), "No OEIS entry found for A999999")
 })
 
-test_that("link parsing falls back to href substitution when there is no anchor tag", {
+test_that("link parsing substitutes href without an anchor tag", {
   payload <- .build_seq_json(list(
     id = "M0001 N0001",
     link = 'See href="/wiki/Fibonacci" for details'
@@ -263,7 +297,10 @@ test_that("link parsing falls back to href substitution when there is no anchor 
   testthat::local_mocked_bindings(.oeis_get_text = .fake_get_text_for(payload))
 
   seq <- Sequence("A000001")
-  expect_match(seq$link, 'href="https://oeis.org/wiki/Fibonacci"', fixed = TRUE)
+  expect_match(
+    seq$link, 'href="https://oeis.org/wiki/Fibonacci"',
+    fixed = TRUE
+  )
 })
 
 test_that("get_bibtex includes authors, creation date, title, and url", {
@@ -279,8 +316,12 @@ test_that("get_bibtex includes authors, creation date, title, and url", {
   bibtex <- get_bibtex(seq)
 
   expect_true(startsWith(bibtex, "@misc{A000045,"))
-  expect_match(bibtex, "author       = {Tom Verhoeff and N. J. A. Sloane}", fixed = TRUE)
-  expect_match(bibtex, "title        = {A000045: Fibonacci numbers}", fixed = TRUE)
+  expect_match(bibtex, "author       = {Tom Verhoeff and N. J. A. Sloane}",
+    fixed = TRUE
+  )
+  expect_match(bibtex, "title        = {A000045: Fibonacci numbers}",
+    fixed = TRUE
+  )
   expect_match(
     bibtex,
     "howpublished = {The {O}n-{L}ine {E}ncyclopedia of {I}nteger {S}equences}",
@@ -290,10 +331,13 @@ test_that("get_bibtex includes authors, creation date, title, and url", {
   expect_match(bibtex, "month        = jan", fixed = TRUE)
   expect_match(bibtex, "day          = {01}", fixed = TRUE)
   expect_match(bibtex, "date         = {2000-01-01}", fixed = TRUE)
-  expect_match(bibtex, "url          = {https://oeis.org/A000045}", fixed = TRUE)
+  expect_match(
+    bibtex, "url          = {https://oeis.org/A000045}",
+    fixed = TRUE
+  )
 })
 
-test_that("get_bibtex falls back gracefully without authors or a creation date", {
+test_that("get_bibtex works without authors or a creation date", {
   payload <- .build_seq_json(list(id = "M0001 N0001"))
   testthat::local_mocked_bindings(.oeis_get_text = .fake_get_text_for(payload))
 
@@ -305,14 +349,23 @@ test_that("get_bibtex falls back gracefully without authors or a creation date",
   expect_match(bibtex, "year         = {}", fixed = TRUE)
   expect_false(grepl("month", bibtex, fixed = TRUE))
   expect_match(bibtex, "date         = {}", fixed = TRUE)
-  expect_match(bibtex, "url          = {https://oeis.org/A000001}", fixed = TRUE)
+  expect_match(
+    bibtex, "url          = {https://oeis.org/A000001}",
+    fixed = TRUE
+  )
 })
 
-test_that(".parse_data_values handles list input and skips unconvertible tokens", {
-  expect_equal(.parse_data_values(list("1", "2", "3")), gmp::as.bigz(c(1, 2, 3)))
+test_that(".parse_data_values takes lists, skips non-numbers", {
+  expect_equal(.parse_data_values(list("1", "2", "3")), gmp::as.bigz(c(
+    1, 2,
+    3
+  )))
   expect_equal(.parse_data_values(NULL), gmp::as.bigz(integer(0)))
   expect_equal(.parse_data_values(42), gmp::as.bigz(integer(0)))
-  expect_equal(.parse_data_values(list("1", "abc", NULL, "5")), gmp::as.bigz(c(1, 5)))
+  expect_equal(
+    .parse_data_values(list("1", "abc", NULL, "5")),
+    gmp::as.bigz(c(1, 5))
+  )
   expect_equal(
     .parse_data_values("-2, -1, 0, 1, 2, ..., bad"),
     gmp::as.bigz(c(-2, -1, 0, 1, 2))
@@ -331,23 +384,27 @@ test_that(".parse_offset handles list input and rejects non-standard input", {
   expect_equal(.parse_offset(42), integer(0))
 })
 
-test_that(".parse_keywords handles list input and rejects non-standard input", {
+test_that(".parse_keywords takes lists, rejects other input", {
   expect_equal(.parse_keywords(c("nonn", "easy")), c("nonn", "easy"))
   expect_equal(.parse_keywords(NULL), character(0))
   expect_equal(.parse_keywords(42), character(0))
 })
 
-test_that("plot.Sequence prefers the embedded b-file and falls back to $data", {
+test_that("plot.Sequence uses the b-file, else $data", {
   payload <- .build_seq_json(list(id = "M0001 N0001", data = "1,1,2,3,5,8"))
   testthat::local_mocked_bindings(
-    .oeis_get_text = .fake_get_text_for(payload, bfile_text = "0 1\n1 1\n2 2\n3 3\n4 5\n5 8\n6 13\n")
+    .oeis_get_text = .fake_get_text_for(payload,
+      bfile_text = "0 1\n1 1\n2 2\n3 3\n4 5\n5 8\n6 13\n"
+    )
   )
   seq <- Sequence("A000045")
 
   p <- plot(seq, show = FALSE, return_plot = TRUE)
   expect_equal(length(p$layers[[1]]$data$y), 7)
 
-  seq$bfile <- structure(list(oeis_id = seq$id, indices = NULL, data = NULL), class = "BFile")
+  seq$bfile <- structure(list(oeis_id = seq$id, indices = NULL, data = NULL),
+    class = "BFile"
+  )
   p2 <- plot(seq, show = FALSE, return_plot = TRUE)
   expect_equal(length(p2$layers[[1]]$data$y), 6)
 })

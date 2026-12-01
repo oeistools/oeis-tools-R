@@ -1,3 +1,4 @@
+# (c) oeis.tools 2026
 .onAttach <- function(libname, pkgname) {
   packageStartupMessage(
     "oeis.tools ",

@@ -1,16 +1,9 @@
 # oeis.tools
 
-[![CRAN status](https://www.r-pkg.org/badges/version/oeis.tools)](https://CRAN.R-project.org/package=oeis.tools)
-[![CRAN checks](https://badges.cranchecks.info/worst/oeis.tools.svg)](https://cran.r-project.org/web/checks/check_results_oeis.tools.html)
-[![CRAN downloads](https://cranlogs.r-pkg.org/badges/grand-total/oeis.tools)](https://cran.r-project.org/package=oeis.tools)
-[![CRAN downloads per month](https://cranlogs.r-pkg.org/badges/oeis.tools)](https://cran.r-project.org/package=oeis.tools)
+[![CRAN](https://www.r-pkg.org/badges/version/oeis.tools)](https://CRAN.R-project.org/package=oeis.tools)
 [![R-CMD-check](https://github.com/oeistools/oeis-tools-R/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/oeistools/oeis-tools-R/actions/workflows/R-CMD-check.yaml)
-[![lint](https://github.com/oeistools/oeis-tools-R/actions/workflows/lint.yaml/badge.svg)](https://github.com/oeistools/oeis-tools-R/actions/workflows/lint.yaml)
-[![Lifecycle: maturing](https://img.shields.io/badge/lifecycle-maturing-blue.svg)](https://lifecycle.r-lib.org/articles/stages.html#maturing)
-[![R-version](https://img.shields.io/badge/R-%3E%3D%204.1.0-blue.svg)](https://cran.r-project.org/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![GitHub issues](https://img.shields.io/github/issues/oeistools/oeis-tools-R.svg)](https://github.com/oeistools/oeis-tools-R/issues)
-[![GitHub last commit](https://img.shields.io/github/last-commit/oeistools/oeis-tools-R.svg)](https://github.com/oeistools/oeis-tools-R/commits/main)
+[![R](https://img.shields.io/badge/R-%3E%3D%204.1.0-blue)](https://cran.r-project.org/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](https://github.com/oeistools/oeis-tools-R/blob/main/LICENSE.md)
 
 R interface to the [Online Encyclopedia of Integer Sequences (OEIS)](https://oeis.org). Fetches sequence metadata and b-files, parses them into S3 objects (`Sequence`, `BFile`), and plots terms with `ggplot2`. Terms are stored as `gmp::bigz` values, so precision is not lost for sequences whose terms exceed double-precision range.
 
