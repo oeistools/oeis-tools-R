@@ -37,3 +37,6 @@ development.Rmd
 # Notes for Claude Code: they stay on disk, never in git (CON-GIT-002)
 /CLAUDE.md
 /CLAUDE.local.md
+
+# Vignettes as PDF (make pdf): local copies only
+/pdf/
