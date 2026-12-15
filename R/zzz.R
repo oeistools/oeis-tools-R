@@ -3,7 +3,7 @@
   packageStartupMessage(
     "oeis.tools ",
     utils::packageVersion("oeis.tools"),
-    " | https://github.com/oeistools/oeis-tools-R"
+    " | https://github.com/MathOpenTools/oeis-tools-R"
   )
 }
 

@@ -40,7 +40,7 @@ Network failures produce an informative error (or, for b-files, a warning
 and an empty object) rather than an uncaught failure.
 
 Requests identify themselves with the User-Agent
-"oeis.tools R package (https://github.com/oeistools/oeis-tools-R)".
+"oeis.tools R package (https://github.com/MathOpenTools/oeis-tools-R)".
 
 ## Files written
 

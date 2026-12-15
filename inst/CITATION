@@ -4,9 +4,9 @@ bibentry(
   author  = person("Enrique", "Pérez Herrero", email = "energycode.org@gmail.com"),
   year    = "2026",
   note    = paste("R package version", meta$Version),
-  url     = "https://github.com/oeistools/oeis-tools-R",
+  url     = "https://github.com/MathOpenTools/oeis-tools-R",
   textVersion = paste0(
     "Pérez Herrero E (2026). oeis.tools: Access and Visualize Integer Sequences from the OEIS. R package version ",
-    meta$Version, ". https://github.com/oeistools/oeis-tools-R"
+    meta$Version, ". https://github.com/MathOpenTools/oeis-tools-R"
   )
 )

@@ -12,8 +12,8 @@ authors:
 version: 0.3.1
 date-released: 2026-09-26
 license: MIT
-repository-code: "https://github.com/oeistools/oeis-tools-R"
-url: "https://github.com/oeistools/oeis-tools-R"
+repository-code: "https://github.com/MathOpenTools/oeis-tools-R"
+url: "https://github.com/MathOpenTools/oeis-tools-R"
 keywords:
   - R
   - OEIS

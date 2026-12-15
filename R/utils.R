@@ -6,7 +6,7 @@ OEIS_URL <- "https://oeis.org"
 
 .OEIS_USER_AGENT <- paste0(
   "oeis.tools R package ",
-  "(https://github.com/oeistools/oeis-tools-R)"
+  "(https://github.com/MathOpenTools/oeis-tools-R)"
 )
 
 # Perform a GET request; network/HTTP failures are re-raised with an

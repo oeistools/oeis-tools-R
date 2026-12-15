@@ -1,5 +1,8 @@
 # oeis.tools (development version)
 
+* The GitHub organization is now MathOpenTools (was oeistools): `URL`,
+  `BugReports`, the README and the pkgdown site (`mathopentools.github.io`) use
+  the new name.
 * The README shows four badges (CRAN, R-CMD-check, R version, licence).
 * The code keeps to 79 characters per line (`.lintr`), and every source
   file starts with a copyright line. Nothing changes for users.
@@ -45,7 +48,7 @@
 
 * New "Getting started" vignette and expanded README.
 * Public API now mirrors the Python
-  [oeis-tools](https://github.com/oeistools/oeis-tools) package.
+  [oeis-tools](https://github.com/MathOpenTools/oeis-tools) package.
 * Added citation information (`citation("oeis.tools")` and `CITATION.cff`).
 
 ## Internal

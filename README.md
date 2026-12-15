@@ -1,13 +1,13 @@
 # oeis.tools
 
 [![CRAN](https://www.r-pkg.org/badges/version/oeis.tools)](https://CRAN.R-project.org/package=oeis.tools)
-[![R-CMD-check](https://github.com/oeistools/oeis-tools-R/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/oeistools/oeis-tools-R/actions/workflows/R-CMD-check.yaml)
+[![R-CMD-check](https://github.com/MathOpenTools/oeis-tools-R/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/MathOpenTools/oeis-tools-R/actions/workflows/R-CMD-check.yaml)
 [![R](https://img.shields.io/badge/R-%3E%3D%204.1.0-blue)](https://cran.r-project.org/)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](https://github.com/oeistools/oeis-tools-R/blob/main/LICENSE.md)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](https://github.com/MathOpenTools/oeis-tools-R/blob/main/LICENSE.md)
 
 R interface to the [Online Encyclopedia of Integer Sequences (OEIS)](https://oeis.org). Fetches sequence metadata and b-files, parses them into S3 objects (`Sequence`, `BFile`), and plots terms with `ggplot2`. Terms are stored as `gmp::bigz` values, so precision is not lost for sequences whose terms exceed double-precision range.
 
-This is the R port of [oeis-tools](https://github.com/oeistools/oeis-tools), the Python package by the same author. The public API (function and class names) matches the Python package where R's type system and idioms allow it.
+This is the R port of [oeis-tools](https://github.com/MathOpenTools/oeis-tools), the Python package by the same author. The public API (function and class names) matches the Python package where R's type system and idioms allow it.
 
 ## Installation
 
@@ -21,7 +21,7 @@ Or the development version from GitHub:
 
 ```r
 # install.packages("pak")
-pak::pak("oeistools/oeis-tools-R")
+pak::pak("MathOpenTools/oeis-tools-R")
 ```
 
 ## Usage
