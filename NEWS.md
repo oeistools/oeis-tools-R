@@ -1,8 +1,7 @@
 # oeis.tools (development version)
 
 * The GitHub organization is now MathOpenTools (was oeistools): `URL`,
-  `BugReports`, the README and the pkgdown site (`mathopentools.github.io`) use
-  the new name.
+  `BugReports` and the README use the new name.
 * The README shows four badges (CRAN, R-CMD-check, R version, licence).
 * The code keeps to 79 characters per line (`.lintr`), and every source
   file starts with a copyright line. Nothing changes for users.
