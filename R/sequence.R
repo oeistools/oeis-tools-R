@@ -1,4 +1,6 @@
-# (c) oeis.tools 2026
+# SPDX-License-Identifier: MIT
+# Organization: MathOpenTools
+# Copyright (c) 2026 Enrique Pérez Herrero
 `%||%` <- function(x, y) if (is.null(x)) y else x
 
 .MONTH_ABBR <- c(

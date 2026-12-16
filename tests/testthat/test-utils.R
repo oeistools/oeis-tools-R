@@ -1,4 +1,6 @@
-# (c) oeis.tools 2026
+# SPDX-License-Identifier: MIT
+# Organization: MathOpenTools
+# Copyright (c) 2026 Enrique Pérez Herrero
 test_that("check_id accepts valid OEIS ids", {
   expect_true(check_id("A000045"))
 })

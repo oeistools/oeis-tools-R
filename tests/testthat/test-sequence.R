@@ -1,4 +1,6 @@
-# (c) oeis.tools 2026
+# SPDX-License-Identifier: MIT
+# Organization: MathOpenTools
+# Copyright (c) 2026 Enrique Pérez Herrero
 .fake_get_text_for <- function(json_text, bfile_text = "") {
   function(url, timeout = 10) {
     if (grepl("fmt=json", url, fixed = TRUE)) json_text else bfile_text

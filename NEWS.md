@@ -5,6 +5,10 @@
 * The README shows four badges (CRAN, R-CMD-check, R version, licence).
 * The code keeps to 79 characters per line (`.lintr`), and every source
   file starts with a copyright line. Nothing changes for users.
+* REUSE 3.3: SPDX headers (MIT; MathOpenTools as organization, Enrique
+  Pérez Herrero as copyright holder), `REUSE.toml` for the rest and the
+  licence text in `LICENSES/`, all left out of the package; CI runs
+  `reuse lint`.
 
 # oeis.tools 0.3.1
 

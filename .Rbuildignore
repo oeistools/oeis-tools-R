@@ -18,3 +18,5 @@
 ^PLAN\.md$
 ^CLAUDE\.md$
 ^pdf$
+^LICENSES$
+^REUSE\.toml$

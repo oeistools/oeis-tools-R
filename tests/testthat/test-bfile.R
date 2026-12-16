@@ -1,4 +1,6 @@
-# (c) oeis.tools 2026
+# SPDX-License-Identifier: MIT
+# Organization: MathOpenTools
+# Copyright (c) 2026 Enrique Pérez Herrero
 test_that("BFile constructor rejects an invalid id", {
   expect_error(BFile("invalid"), "Invalid OEIS ID")
 })
